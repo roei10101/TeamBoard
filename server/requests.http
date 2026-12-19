@@ -1,0 +1,15 @@
+### TeamBoard API - manual tests (WebStorm / VS Code REST Client)
+### Start the server first:  npm run dev
+@baseUrl = http://localhost:3000/api
+
+### 1. Health - 200 when MySQL is connected, 503 when it is not
+GET {{baseUrl}}/health
+
+### 2. Unknown route - 404 JSON
+GET {{baseUrl}}/does-not-exist
+
+### 3. Broken JSON body - 400
+POST {{baseUrl}}/health
+Content-Type: application/json
+
+{ "broken":
