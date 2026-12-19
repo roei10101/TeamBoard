@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import ServerStatus from './ServerStatus';
 
 // Shared frame for every signed-in screen: top navigation bar + page content.
 export default function Layout() {
@@ -15,6 +16,9 @@ export default function Layout() {
             <main className="container">
                 <Outlet />
             </main>
+            <footer className="footer">
+                <ServerStatus />
+            </footer>
         </>
     );
 }
