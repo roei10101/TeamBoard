@@ -28,6 +28,7 @@ server/                 Express REST API
   routes/               URL -> controller
   controllers/          request handling and status codes
   models/               the only layer that talks to MySQL
+  services/             team statistics calculations
   middleware/           logger, 404 and error handler
   database/schema.sql   creates the database (resets all data)
   database/seed.sql     demo data
@@ -86,11 +87,18 @@ The Vite dev server forwards every `/api` request to the server on port 3000. Th
 - **WebStorm / VS Code:** open `server/requests.http` and run the requests.
 - **Postman:** import `server/postman/teamboard-api.postman_collection.json` and `server/postman/local.postman_environment.json`, select the *TeamBoard - local* environment and run the collection.
 
+### 5. Test cycle time
+
+Run `npm test` from `server/` with Node.js alone. The tests need no database or running API.
+
+The cycle-time helper measures hours from the first move into `in_progress` to the last move into `done`. Reopened tasks stay out of the results until completed again. With the demo history, four tasks qualify, the mean is 90 hours and the median is 96 hours.
+
 ## Scripts
 
 | Folder   | Command           | What it does                                  |
 |----------|-------------------|-----------------------------------------------|
 | `server` | `npm run dev`     | Start the API with auto-restart (`--watch`)   |
+| `server` | `npm test`        | Run the Node.js unit tests                    |
 | `server` | `npm start`       | Start the API                                 |
 | `client` | `npm run dev`     | Start the client dev server                   |
 | `client` | `npm run build`   | Type-check and build the client               |
@@ -110,3 +118,4 @@ The course allows AI tools for help. Every line of code is our responsibility, a
 | Milestone | What AI helped with | How we used it |
 |-----------|---------------------|----------------|
 | 1 - Specification | Drafting the specification document, sketches and ERD; generating the initial project skeleton (folder structure, configuration, `schema.sql`, `seed.sql`) | We reviewed every file, checked it against the course material, and will extend it ourselves |
+| Team statistics | Codex implemented the cycle-time helper and unit tests | Tested the calculation against demo durations and edge cases before API integration |
