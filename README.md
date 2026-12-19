@@ -1,5 +1,112 @@
 # TeamBoard
 
-Team task board (Kanban) - final project for course 10266, Web Platform Development, Afeka College of Engineering.
+A Kanban task board for teams. Members create tasks, assign them, set priority and due dates, drag cards between **To do / In progress / Done**, and comment. The server records every change in an activity log, saves the card order, and marks overdue tasks.
 
-Pair 06: Roei Duenyas, Ben Damti.
+Final project for course 10266, Web Platform Development, Afeka College of Engineering. **Pair 06:** Roei Duenyas, Ben Damti.
+
+## Tech stack
+
+| Layer    | Technologies                                                         |
+|----------|----------------------------------------------------------------------|
+| Client   | React 19, TypeScript, Vite, React Router 7                          |
+| Server   | Node.js 20+, Express 5 (JavaScript, ES Modules), mysql2              |
+| Database | MySQL 8                                                              |
+| Testing  | `requests.http` and a Postman collection                            |
+
+## Repository structure
+
+```
+client/                 React + TypeScript app (Vite)
+  src/api/client.ts     fetch wrapper for the API
+  src/components/       Layout, ServerStatus, shared components
+  src/pages/            one component per screen (11 screens)
+  src/types.ts          types that mirror the database tables
+server/                 Express REST API
+  app.js                the Express app (middleware + routes)
+  server.js             entry point (listen)
+  db.js                 MySQL connection pool + transaction helper
+  routes/               URL -> controller
+  controllers/          request handling and status codes
+  models/               the only layer that talks to MySQL
+  middleware/           logger, 404 and error handler
+  database/schema.sql   creates the database (resets all data)
+  database/seed.sql     demo data
+  requests.http         manual API tests
+  postman/              Postman collection + environment
+```
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20.19 or later
+- MySQL 8: MySQL Community Server + Workbench, **or** Docker:
+  ```bash
+  docker run --name teamboard-mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8.4
+  ```
+
+### 1. Create the database
+
+Run the two scripts in MySQL Workbench (lightning icon), or from a terminal:
+
+```bash
+cd server
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
+
+Running `schema.sql` again resets all the data. Every demo user's password is `Password1!` (for example `roei@teamboard.dev`, admin: `admin@teamboard.dev`).
+
+### 2. Run the server
+
+```bash
+cd server
+cp .env.example .env        # Windows: copy .env.example .env
+# edit .env and set DB_PASSWORD
+npm install
+npm run dev                 # http://localhost:3000/api
+```
+
+Check it: http://localhost:3000/api/health returns `200` with `"database": "connected"` (or `503` if MySQL is not reachable).
+
+### 3. Run the client
+
+In a second terminal:
+
+```bash
+cd client
+npm install
+npm run dev                 # http://localhost:5173
+```
+
+The Vite dev server forwards every `/api` request to the server on port 3000. The status line at the bottom of the page shows whether the server and the database are connected.
+
+### 4. Test the API
+
+- **WebStorm / VS Code:** open `server/requests.http` and run the requests.
+- **Postman:** import `server/postman/teamboard-api.postman_collection.json` and `server/postman/local.postman_environment.json`, select the *TeamBoard - local* environment and run the collection.
+
+## Scripts
+
+| Folder   | Command           | What it does                                  |
+|----------|-------------------|-----------------------------------------------|
+| `server` | `npm run dev`     | Start the API with auto-restart (`--watch`)   |
+| `server` | `npm start`       | Start the API                                 |
+| `client` | `npm run dev`     | Start the client dev server                   |
+| `client` | `npm run build`   | Type-check and build the client               |
+| `client` | `npm run lint`    | Lint the client                               |
+
+## Project status
+
+- [x] Milestone 1: specification, repository and project skeleton
+- [ ] Session 10: server working against the database, full Postman collection
+- [ ] Session 12: deployed to the cloud
+- [ ] Session 13: presentation and defense
+
+## Use of AI
+
+The course allows AI tools for help. Every line of code is our responsibility, and each of us can explain every part of the project.
+
+| Milestone | What AI helped with | How we used it |
+|-----------|---------------------|----------------|
+| 1 - Specification | Drafting the specification document, sketches and ERD; generating the initial project skeleton (folder structure, configuration, `schema.sql`, `seed.sql`) | We reviewed every file, checked it against the course material, and will extend it ourselves |
