@@ -25,6 +25,7 @@ server/                 Express REST API
   app.js                the Express app (middleware + routes)
   server.js             entry point (listen)
   db.js                 MySQL connection pool + transaction helper
+  validation.js         hand-written input checks -> 400 { errors: [...] }
   routes/               URL -> controller
   controllers/          request handling and status codes
   models/               the only layer that talks to MySQL
@@ -87,9 +88,12 @@ The Vite dev server forwards every `/api` request to the server on port 3000. Th
 - **WebStorm / VS Code:** open `server/requests.http` and run the requests.
 - **Postman:** import `server/postman/teamboard-api.postman_collection.json` and `server/postman/local.postman_environment.json`, select the *TeamBoard - local* environment and run the collection.
 
-### 5. Test cycle time
+### 5. Unit tests
 
-Run `npm test` from `server/` with Node.js alone. The tests need no database or running API.
+Run `npm test` from `server/` with Node.js alone. The tests need no database or running API:
+
+- `test/validation.test.js` - every validator in `validation.js` (valid demo input, each broken field, the move shapes from the challenge test cases).
+- `test/cycleTime.test.js` - the cycle-time helper of the statistics feature.
 
 The cycle-time helper measures hours from the first move into `in_progress` to the last move into `done`. Reopened tasks stay out of the results until completed again. With the demo history, four tasks qualify, the mean is 90 hours and the median is 96 hours.
 
@@ -118,4 +122,5 @@ The course allows AI tools for help. Every line of code is our responsibility, a
 | Milestone | What AI helped with | How we used it |
 |-----------|---------------------|----------------|
 | 1 - Specification | Drafting the specification document, sketches and ERD; generating the initial project skeleton (folder structure, configuration, `schema.sql`, `seed.sql`) | We reviewed every file, checked it against the course material, and will extend it ourselves |
+| Session 10 - `validation.js` (Roei) | Claude (AI coding agent) wrote `validation.js` and `test/validation.test.js` from the specification's endpoint table and `schema.sql` | Checked against the column sizes, ENUMs and status codes in the spec; 22 unit tests run with `npm test` |
 | Team statistics | Codex implemented the cycle-time helper and unit tests | Tested the calculation against demo durations and edge cases before API integration |

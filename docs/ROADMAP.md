@@ -9,7 +9,7 @@ Tick a box in the same commit that finishes the item.
 ### Core server
 - [ ] Auth: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` (bcrypt hashing + JWT) - **Ben**
 - [ ] Middleware: `requireAuth`, `requireTeamMember`, `requireTeamManager`, `requireAdmin` - **Ben**
-- [ ] `validation.js`: shared validators returning `{ errors: [...] }` with status 400 - **Roei**
+- [x] `validation.js`: shared validators returning `{ errors: [...] }` with status 400 - **Roei**
 - [ ] Teams: `GET/POST /api/teams`, `GET/PUT/DELETE /api/teams/:teamId` - **Roei**
 - [ ] Members: `POST/PATCH/DELETE /api/teams/:teamId/members[/:userId]`, "last manager" rule (409) - **Roei**
 - [ ] Tasks: `GET/POST /api/teams/:teamId/tasks` (search `q`, filters `mine`, `urgent`, `is_overdue`) - **Ben**
