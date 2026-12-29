@@ -122,5 +122,5 @@ The course allows AI tools for help. Every line of code is our responsibility, a
 | Milestone | What AI helped with | How we used it |
 |-----------|---------------------|----------------|
 | 1 - Specification | Drafting the specification document, sketches and ERD; generating the initial project skeleton (folder structure, configuration, `schema.sql`, `seed.sql`) | We reviewed every file, checked it against the course material, and will extend it ourselves |
-| Session 10 - `validation.js` (Roei) | Claude (AI coding agent) wrote `validation.js` and `test/validation.test.js` from the specification's endpoint table and `schema.sql` | Checked against the column sizes, ENUMs and status codes in the spec; 22 unit tests run with `npm test` |
+| Session 10 - `validation.js` (Roei) | Claude (AI coding agent) wrote `validation.js` and `test/validation.test.js` from the specification's endpoint table and `schema.sql` | Checked against the column sizes, ENUMs and status codes in the spec; 17 unit tests run with `npm test` |
 | Team statistics | Codex implemented the cycle-time helper and unit tests | Tested the calculation against demo durations and edge cases before API integration |
