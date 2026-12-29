@@ -164,3 +164,134 @@ export const validatePasswordChange = withBody((body, errors) => {
         errors.push('new_password must be different from current_password');
     }
 });
+
+// ---------------------------------------------------------------------
+// Teams and members
+// ---------------------------------------------------------------------
+
+// POST /api/teams and PUT /api/teams/:teamId
+export const validateTeam = withBody((body, errors) => {
+    checkUnknownFields(errors, body, ['name', 'description']);
+    checkText(errors, body.name, 'name', { required: true, max: 60 });
+    checkText(errors, body.description, 'description', { max: 255 });
+});
+
+// POST /api/teams/:teamId/members - role is optional and defaults to 'member'
+export const validateAddMember = withBody((body, errors) => {
+    checkUnknownFields(errors, body, ['email', 'role']);
+    checkEmail(errors, body.email);
+    checkOneOf(errors, body.role, 'role', TEAM_ROLES);
+});
+
+// PATCH /api/teams/:teamId/members/:userId
+export const validateMemberRole = withBody((body, errors) => {
+    checkUnknownFields(errors, body, ['role']);
+    checkOneOf(errors, body.role, 'role', TEAM_ROLES, { required: true });
+});
+
+// ---------------------------------------------------------------------
+// Tasks
+// ---------------------------------------------------------------------
+
+const TASK_FIELDS = ['title', 'description', 'status', 'priority', 'assignee_id', 'due_date'];
+const DESCRIPTION_MAX = 5000;
+const COMMENT_MAX = 2000;
+
+// Checks only the task fields that are present in the body
+const checkTaskFields = (errors, body) => {
+    if (body.title !== undefined) checkText(errors, body.title, 'title', { required: true, max: 120 });
+    checkText(errors, body.description, 'description', { max: DESCRIPTION_MAX });
+    checkOneOf(errors, body.status, 'status', TASK_STATUSES);
+    checkOneOf(errors, body.priority, 'priority', TASK_PRIORITIES);
+    checkOptionalId(errors, body.assignee_id, 'assignee_id');
+    if (body.due_date !== undefined && body.due_date !== null && !isValidDate(body.due_date)) {
+        errors.push('due_date must be a valid date in the format YYYY-MM-DD or null');
+    }
+};
+
+// POST /api/teams/:teamId/tasks - only title is required
+export const validateTaskCreate = withBody((body, errors) => {
+    checkUnknownFields(errors, body, TASK_FIELDS);
+    if (body.title === undefined) errors.push('title is required');
+    checkTaskFields(errors, body);
+});
+
+// PATCH /api/tasks/:taskId - at least one field to change + the version the client knows
+export const validateTaskUpdate = withBody((body, errors) => {
+    checkUnknownFields(errors, body, [...TASK_FIELDS, 'version']);
+    if (!TASK_FIELDS.some((field) => body[field] !== undefined)) {
+        errors.push(`at least one of ${TASK_FIELDS.join(', ')} is required`);
+    }
+    checkTaskFields(errors, body);
+    checkVersion(errors, body.version);
+});
+
+// PATCH /api/tasks/:taskId/move (lecturer challenge)
+// prevId / nextId are the cards above and below the drop point (null at the
+// top / bottom or in an empty column). Whether they really belong to the same
+// team and column is checked by the model, inside the transaction.
+export const validateMove = withBody((body, errors) => {
+    checkUnknownFields(errors, body, ['status', 'prevId', 'nextId', 'version']);
+    checkOneOf(errors, body.status, 'status', TASK_STATUSES, { required: true });
+    checkOptionalId(errors, body.prevId, 'prevId');
+    checkOptionalId(errors, body.nextId, 'nextId');
+    if (isId(body.prevId) && body.prevId === body.nextId) {
+        errors.push('prevId and nextId must be different tasks');
+    }
+    checkVersion(errors, body.version);
+});
+
+// POST /api/tasks/:taskId/comments
+export const validateComment = withBody((body, errors) => {
+    checkUnknownFields(errors, body, ['body']);
+    checkText(errors, body.body, 'body', { required: true, max: COMMENT_MAX });
+});
+
+// ---------------------------------------------------------------------
+// Admin
+// ---------------------------------------------------------------------
+
+// PATCH /api/admin/users/:userId - change the system role and/or block a user
+export const validateAdminUserUpdate = withBody((body, errors) => {
+    checkUnknownFields(errors, body, ['role', 'is_active']);
+    if (body.role === undefined && body.is_active === undefined) {
+        errors.push('at least one of role, is_active is required');
+    }
+    checkOneOf(errors, body.role, 'role', SYSTEM_ROLES);
+    checkBoolean(errors, body.is_active, 'is_active');
+});
+
+// GET /api/admin/users?q=&role= - query values always arrive as strings
+export const validateAdminUserQuery = (query = {}) => {
+    const errors = [];
+    if (query.q !== undefined && (typeof query.q !== 'string' || query.q.length > 120)) {
+        errors.push('q must be a string of at most 120 characters');
+    }
+    checkOneOf(errors, query.role, 'role', SYSTEM_ROLES);
+    return errors;
+};
+
+// ---------------------------------------------------------------------
+// Notifications (personal feature - Roei)
+// ---------------------------------------------------------------------
+
+// PATCH /api/notifications/read - either { all: true } or { ids: [1, 2, ...] }
+export const validateMarkRead = withBody((body, errors) => {
+    checkUnknownFields(errors, body, ['all', 'ids']);
+    const hasAll = body.all !== undefined;
+    const hasIds = body.ids !== undefined;
+    if (hasAll === hasIds) {
+        errors.push('send either all: true or a list of ids');
+        return;
+    }
+    if (hasAll && body.all !== true) errors.push('all must be true');
+    if (hasIds) {
+        if (!Array.isArray(body.ids) || body.ids.length === 0) {
+            errors.push('ids must be a non-empty array');
+        } else if (body.ids.length > 100) {
+            errors.push('ids can hold at most 100 notifications');
+        } else if (!body.ids.every(isId)) {
+            errors.push('every id in ids must be a positive integer');
+        }
+    }
+});
