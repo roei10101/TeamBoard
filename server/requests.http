@@ -13,3 +13,57 @@ POST {{baseUrl}}/health
 Content-Type: application/json
 
 { "broken":
+
+### =====================================================================
+### Teams - need a token from POST /auth/login (seed user roei@teamboard.dev)
+### Paste it here until the auth requests below set it automatically.
+### =====================================================================
+@token = paste-a-token-here
+
+### 4. My teams with counters (open, mine, overdue) - 200
+GET {{baseUrl}}/teams
+Authorization: Bearer {{token}}
+
+### 5. Create a team - 201, the creator is its manager
+POST {{baseUrl}}/teams
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "צוות בדיקות", "description": "נוצר מ-requests.http" }
+
+### 6. Create a team without a name - 400 { errors }
+POST {{baseUrl}}/teams
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "description": "no name" }
+
+### 7. Team details + members - 200 (team 1 from the seed)
+GET {{baseUrl}}/teams/1
+Authorization: Bearer {{token}}
+
+### 8. Team id that is not a number - 400
+GET {{baseUrl}}/teams/abc
+Authorization: Bearer {{token}}
+
+### 9. Team that does not exist - 404
+GET {{baseUrl}}/teams/9999
+Authorization: Bearer {{token}}
+
+### 10. Rename team 1 (Roei is its manager) - 200
+PUT {{baseUrl}}/teams/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "צוות ווב", "description": "פרויקט הגמר בקורס פיתוח בפלטפורמות Web" }
+
+### 11. Update team 2 (Roei is only a member there) - 403
+PUT {{baseUrl}}/teams/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "ניסיון" }
+
+### 12. Delete a team - 204 (use the id returned by request 5)
+DELETE {{baseUrl}}/teams/3
+Authorization: Bearer {{token}}

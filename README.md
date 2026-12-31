@@ -93,6 +93,8 @@ The Vite dev server forwards every `/api` request to the server on port 3000. Th
 Run `npm test` from `server/` with Node.js alone. The tests need no database or running API:
 
 - `test/validation.test.js` - every validator in `validation.js` (valid demo input, each broken field, the move shapes from the challenge test cases).
+- `test/teamModel.test.js` - the row helpers of the teams model (trimming, blank description -> `NULL`, counters as numbers).
+- `test/teamsRoutes.test.js` - the `/api/teams` router answers bad ids and bodies with 400 before any SQL runs.
 - `test/cycleTime.test.js` - the cycle-time helper of the statistics feature.
 
 The cycle-time helper measures hours from the first move into `in_progress` to the last move into `done`. Reopened tasks stay out of the results until completed again. With the demo history, four tasks qualify, the mean is 90 hours and the median is 96 hours.
@@ -123,4 +125,5 @@ The course allows AI tools for help. Every line of code is our responsibility, a
 |-----------|---------------------|----------------|
 | 1 - Specification | Drafting the specification document, sketches and ERD; generating the initial project skeleton (folder structure, configuration, `schema.sql`, `seed.sql`) | We reviewed every file, checked it against the course material, and will extend it ourselves |
 | Session 10 - `validation.js` (Roei) | Claude (AI coding agent) wrote `validation.js` and `test/validation.test.js` from the specification's endpoint table and `schema.sql` | Checked against the column sizes, ENUMs and status codes in the spec; 17 unit tests run with `npm test` |
+| Session 10 - teams endpoints (Roei) | Claude (AI coding agent) wrote `models/teamModel.js`, `controllers/teamsController.js`, `routes/teams.js`, their unit tests and the Teams requests in `requests.http` and Postman, from the spec's endpoint table | Checked the paths and status codes against the spec and the counters against `schema.sql`; unit tests run with `npm test`; the SQL is still to be run against MySQL with the Postman Teams folder once the auth middleware is in |
 | Team statistics | Codex implemented the cycle-time helper and unit tests | Tested the calculation against demo durations and edge cases before API integration |
