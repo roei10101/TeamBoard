@@ -67,3 +67,69 @@ Content-Type: application/json
 ### 12. Delete a team - 204 (use the id returned by request 5)
 DELETE {{baseUrl}}/teams/3
 Authorization: Bearer {{token}}
+
+### =====================================================================
+### Members of team 1 (Roei is its only manager). Run 13-21 in order:
+### they add Noa, promote and demote her, and remove her again.
+### =====================================================================
+
+### 13. Add Noa to team 1 by email - 201 with the new member (role defaults to member)
+POST {{baseUrl}}/teams/1/members
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "noa@teamboard.dev" }
+
+### 14. Add Noa again - 400, she is already a member
+POST {{baseUrl}}/teams/1/members
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "noa@teamboard.dev" }
+
+### 15. Add an email nobody registered with - 404
+POST {{baseUrl}}/teams/1/members
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "nobody@teamboard.dev", "role": "member" }
+
+### 16. Bad email and a system role instead of a team role - 400 { errors }
+POST {{baseUrl}}/teams/1/members
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "noa", "role": "admin" }
+
+### 17. Demote Roei, the last manager - 409
+PATCH {{baseUrl}}/teams/1/members/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "role": "member" }
+
+### 18. Remove Roei, the last manager - 409
+DELETE {{baseUrl}}/teams/1/members/2
+Authorization: Bearer {{token}}
+
+### 19. Promote Noa (user 6) to manager - 200, then back to member - 200
+PATCH {{baseUrl}}/teams/1/members/6
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "role": "manager" }
+
+###
+PATCH {{baseUrl}}/teams/1/members/6
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "role": "member" }
+
+### 20. Remove Noa from team 1 - 204
+DELETE {{baseUrl}}/teams/1/members/6
+Authorization: Bearer {{token}}
+
+### 21. Remove her again - 404, she is no longer a member
+DELETE {{baseUrl}}/teams/1/members/6
+Authorization: Bearer {{token}}

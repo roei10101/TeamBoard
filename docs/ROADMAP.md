@@ -13,6 +13,7 @@ Tick a box in the same commit that finishes the item.
 - [ ] Teams: `GET/POST /api/teams`, `GET/PUT/DELETE /api/teams/:teamId` - **Roei**
   - model, controller, router, unit tests and Postman requests are in; the router is mounted in `app.js` together with the auth middleware
 - [ ] Members: `POST/PATCH/DELETE /api/teams/:teamId/members[/:userId]`, "last manager" rule (409) - **Roei**
+  - model (with a `FOR UPDATE` lock for the last-manager check), controller, router, unit tests and Postman requests are in; mounted in `app.js` with the auth middleware, like Teams
 - [ ] Tasks: `GET/POST /api/teams/:teamId/tasks` (search `q`, filters `mine`, `urgent`, `is_overdue`) - **Ben**
 - [ ] Tasks: `GET/PATCH/DELETE /api/tasks/:taskId` with `version` check (409) - **Ben**
 - [ ] Challenge: `PATCH /api/tasks/:taskId/move` - fractional position, rebalance, optimistic locking - **Roei**
